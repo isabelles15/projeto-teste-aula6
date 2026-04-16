@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .grid{display:grid; grid-template-columns:repeat(3, 100px); gap: 10px;}
+        .card{width: 100px; height: 100px; background: #ccc; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 2em;}
+    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projeto</title>
+</head>
+<body>
+    <h1>Jogo da Memória</h1>
+    <div class="grid" id="game"></div>
+    <script>
+        function myFunction(){
+            alert('Tempo Esgotado');
+        }
+        const icones = ['🍎','🍎','🍌','🍌','🍇','🍇','🍓','🍓','⭐','⭐'];
+        const gradeJogo = document.getElementById('game');
+        let cartasViradas = [];
+        
+        icones.sort(() => Math.random() - 0.5).forEach(icone => {
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.dataset.valor = icone;
+            div.onclick = function(){
+            if(cartasViradas.length < 2 && !this.textContent){
+                this.textContent = this.dataset.valor;
+                cartasViradas.push(this);
+            
+            if(cartasViradas.length === 2){
+                setTimeout(() => {
+                    if(cartasViradas[0].dataset.valor !== cartasViradas[1].dataset.valor){
+                        cartasViradas[0].textContent = '';
+                        cartasViradas[1].textContent = '';
+                    }
+                    cartasViradas = [];
+            },800);
+            }
+            }
+        };
+        gradeJogo.appendChild(div);
+        });
+        function verificarCarta(){
+            if(travarJogo) return;
+            if(this.classList.contains('virada'))return;
+            if(cartasViradas.length >= 2)return;
+
+            this.textContent = this.dataset.valor;
+            this.classList.add('virada');
+            cartasViradas.push(this);
+
+            if(cartasViradas.length === 2){
+                verificarPar();
+            }
+        }
+        function verificarPar(){
+            travarJogo = true;
+
+            const[carta1, carta2] = cartasViradas;
+
+            if(carta1.dataset.valor === carta2.dataset.valor){
+                paresEncontrados++;
+                status.textContent = `Pares encontrados: ${paresEncontrados}`; 
+
+                cartasViradas = [];
+                travarJogo = false;
+
+                if(paresEncontrados === icones.length / 2){
+                    setTimeout(() => {
+                        alert("🎊 Você venceu!");
+                    }, 300);
+                }
+            }else{
+                setTimeout(() => {
+                    carta1.textContent = '';
+                    carta2.textContent = '';
+                    carta1.classList.remove('virada');
+                    carta2.classList.remove('virada');
+
+                    cartasViradas = [];
+                    travarJogo = false;
+                }, 800);
+            }
+        }
+            
+        
+        
+    </script>
+</body>
+</html>
